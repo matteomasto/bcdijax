@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bcdijax"
+version = "0.0.1"
+description = "Differentiable, beamline-agnostic BCDI geometry, forward operators and supports in JAX"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["jax>=0.4.30", "numpy"]
+
+[project.optional-dependencies]
+nufft = ["jax-finufft"]
+dev = ["pytest", "xrayutilities", "jax-finufft"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bcdijax"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
