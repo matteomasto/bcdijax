@@ -1,0 +1,264 @@
+Using pip 26.3.1 from /data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/pip (python 3.10)
+  Link requires a different Python (3.10.19 not in: '>=3.11'): https://files.pythonhosted.org/packages/e4/d1/396c7f808ef4b1045128e605fccfcbd08141226df13c39a231e668a1d44b/jax_finufft-1.3.0rc1.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.11)
+  Link requires a different Python (3.10.19 not in: '>=3.11'): https://files.pythonhosted.org/packages/24/5b/e8dba958b1973faf1c2215efe20a7b6c7a103e2f67b3a376ca70042cd44b/jax_finufft-1.3.0.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.11)
+  Link requires a different Python (3.10.19 not in: '>=3.11'): https://files.pythonhosted.org/packages/5c/5c/5e4cb85d57e237e8d172416eaa63a7c0c3aab82439c162bcc5887e0f15e8/jax_finufft-1.3.1rc1.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.11)
+  Link requires a different Python (3.10.19 not in: '>=3.11'): https://files.pythonhosted.org/packages/a9/d1/899fde8e105e1086091789d00f20c56403436a55ec3a4007685fa14a6978/jax_finufft-1.3.1.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.11)
+  Link requires a different Python (3.10.19 not in: '>=3.12'): https://files.pythonhosted.org/packages/0a/f5/8e8b64d4b8029befb4f677e63e3d3682187942adb4bfe39abe1ea0c99dd1/jax_finufft-1.4.0rc1.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.12)
+  Link requires a different Python (3.10.19 not in: '>=3.12'): https://files.pythonhosted.org/packages/cf/8e/18372b8d9f3c5bfe4bd258871ad4d4f161879c395e9a827ca89e14b63a6a/jax_finufft-1.4.0.tar.gz (from https://pypi.org/simple/jax-finufft/) (requires-python:>=3.12)
+Collecting jax-finufft
+  Using cached jax_finufft-1.2.0.tar.gz (4.4 MB)
+  Preparing metadata (pyproject.toml): started
+  Running command Preparing metadata (pyproject.toml)
+  2026-12-16 16:44:31,554 - scikit_build_core - WARNING - cmake should not be in build-system.requires - scikit-build-core will inject it as needed
+  *** scikit-build-core 1.2.0 using CMake 3.27.9 (metadata_wheel)
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: jax<0.8,>=0.5.0 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax-finufft) (0.6.2)
+Requirement already satisfied: numpy in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax-finufft) (2.2.6)
+Requirement already satisfied: pydantic>=2 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax-finufft) (2.13.4)
+Requirement already satisfied: jaxlib<=0.6.2,>=0.6.2 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax<0.8,>=0.5.0->jax-finufft) (0.6.2)
+Requirement already satisfied: ml_dtypes>=0.5.0 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax<0.8,>=0.5.0->jax-finufft) (0.6.0)
+Requirement already satisfied: opt_einsum in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax<0.8,>=0.5.0->jax-finufft) (3.4.0)
+Requirement already satisfied: scipy>=1.12 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from jax<0.8,>=0.5.0->jax-finufft) (1.15.3)
+Requirement already satisfied: annotated-types>=0.6.0 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from pydantic>=2->jax-finufft) (0.8.0)
+Requirement already satisfied: pydantic-core==2.46.4 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from pydantic>=2->jax-finufft) (2.46.4)
+Requirement already satisfied: typing-extensions>=4.14.1 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from pydantic>=2->jax-finufft) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.2 in /gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages (from pydantic>=2->jax-finufft) (0.4.4)
+Building wheels for collected packages: jax-finufft
+  Building wheel for jax-finufft (pyproject.toml): started
+  Running command Building wheel for jax-finufft (pyproject.toml)
+  2026-12-16 16:44:31,885 - scikit_build_core - WARNING - cmake should not be in build-system.requires - scikit-build-core will inject it as needed
+  *** scikit-build-core 1.2.0 using CMake 3.27.9 (wheel)
+  *** Configuring CMake...
+  loading initial cache file build/cp310-cp310-linux_x86_64/CMakeInit.txt
+  -- The C compiler identification is GNU 13.3.0
+  -- The CXX compiler identification is GNU 13.3.0
+  -- Detecting C compiler ABI info
+  -- Detecting C compiler ABI info - done
+  -- Check for working C compiler: /usr/bin/gcc - skipped
+  -- Detecting C compile features
+  -- Detecting C compile features - done
+  -- Detecting CXX compiler ABI info
+  -- Detecting CXX compiler ABI info - done
+  -- Check for working CXX compiler: /usr/bin/g++ - skipped
+  -- Detecting CXX compile features
+  -- Detecting CXX compile features - done
+  -- Using CMake version: 3.27.9
+  -- Found OpenMP_C: -fopenmp (found version "4.5")
+  -- Found OpenMP_CXX: -fopenmp (found version "4.5")
+  -- Found OpenMP: TRUE (found version "4.5")
+  -- jax_finufft: OpenMP found
+  -- jax_finufft: CUDA compiler found; compiling with GPU support
+  -- jax_finufft: CUDA architectures: 86
+  -- The CUDA compiler identification is NVIDIA 12.9.86
+  -- Detecting CUDA compiler ABI info
+  -- Detecting CUDA compiler ABI info - done
+  -- Check for working CUDA compiler: /cvmfs/hpc.esrf.fr/software/packages/ubuntu24.04/x86_64/cuda/12.9.1/bin/nvcc - skipped
+  -- Detecting CUDA compile features
+  -- Detecting CUDA compile features - done
+  -- LTO is supported and enabled.
+  -- Performing Test funrollloops
+  -- Performing Test funrollloops - Success
+  -- Performing Test ffpcontract_fast
+  -- Performing Test ffpcontract_fast - Success
+  -- Performing Test fnomatherrno
+  -- Performing Test fnomatherrno - Success
+  -- Performing Test fnosignedzeros
+  -- Performing Test fnosignedzeros - Success
+  -- Performing Test fnotrappingmath
+  -- Performing Test fnotrappingmath - Success
+  -- Performing Test fassociativemath
+  -- Performing Test fassociativemath - Success
+  -- Performing Test freciprocalmath
+  -- Performing Test freciprocalmath - Success
+  -- Performing Test fmergeallconstants
+  -- Performing Test fmergeallconstants - Success
+  -- Performing Test ftreevectorize
+  -- Performing Test ftreevectorize - Success
+  -- Performing Test fimplicitconstexpr
+  -- Performing Test fimplicitconstexpr - Success
+  -- Performing Test fcxlimitedrange
+  -- Performing Test fcxlimitedrange - Success
+  -- Performing Test O3
+  -- Performing Test O3 - Success
+  -- Performing Test /Ox
+  -- Performing Test /Ox - Failed
+  -- Flag /Ox is not supported
+  -- Performing Test /fp:contract
+  -- Performing Test /fp:contract - Failed
+  -- Flag /fp:contract is not supported
+  -- Performing Test /fp:except
+  -- Performing Test /fp:except - Failed
+  -- Flag /fp:except- is not supported
+  -- Performing Test /GF
+  -- Performing Test /GF - Failed
+  -- Flag /GF is not supported
+  -- Performing Test /GY
+  -- Performing Test /GY - Failed
+  -- Flag /GY is not supported
+  -- Performing Test /GS
+  -- Performing Test /GS - Failed
+  -- Flag /GS- is not supported
+  -- Performing Test /Ob
+  -- Performing Test /Ob - Failed
+  -- Flag /Ob is not supported
+  -- Performing Test /Oi
+  -- Performing Test /Oi - Failed
+  -- Flag /Oi is not supported
+  -- Performing Test /Ot
+  -- Performing Test /Ot - Failed
+  -- Flag /Ot is not supported
+  -- Performing Test /Oy
+  -- Performing Test /Oy - Failed
+  -- Flag /Oy is not supported
+  -- FINUFFT Release flags: -funroll-loops;-ffp-contract=fast;-fno-math-errno;-fno-signed-zeros;-fno-trapping-math;-fassociative-math;-freciprocal-math;-fmerge-all-constants;-ftree-vectorize;-fimplicit-constexpr;-fcx-limited-range;-O3
+  CMake is NOT being executed inside a GitHub workflow
+  -- ENV{GITHUB_ACTIONS}:
+  -- Performing Test g
+  -- Performing Test g - Success
+  -- Performing Test g3
+  -- Performing Test g3 - Success
+  -- Performing Test ggdb
+  -- Performing Test ggdb - Success
+  -- Performing Test ggdb3
+  -- Performing Test ggdb3 - Success
+  -- Performing Test Wall
+  -- Performing Test Wall - Success
+  -- Performing Test Wextra
+  -- Performing Test Wextra - Success
+  -- Performing Test Wpedantic
+  -- Performing Test Wpedantic - Success
+  -- Performing Test Wnounknownpragmas
+  -- Performing Test Wnounknownpragmas - Success
+  -- FINUFFT Debug flags: -g;-g3;-ggdb;-ggdb3;-Wall;-Wextra;-Wpedantic;-Wno-unknown-pragmas
+  -- FINUFFT RelWithDebInfo flags: -funroll-loops;-ffp-contract=fast;-fno-math-errno;-fno-signed-zeros;-fno-trapping-math;-fassociative-math;-freciprocal-math;-fmerge-all-constants;-ftree-vectorize;-fimplicit-constexpr;-fcx-limited-range;-O3;-funroll-loops;-ffp-contract=fast;-fno-math-errno;-fno-signed-zeros;-fno-trapping-math;-fassociative-math;-freciprocal-math;-fmerge-all-constants;-ftree-vectorize;-fimplicit-constexpr;-fcx-limited-range;-O3;-g;-g3;-ggdb;-ggdb3;-Wall;-Wextra;-Wpedantic;-Wno-unknown-pragmas
+  -- Performing Test march_native
+  -- Performing Test march_native - Success
+  -- FINUFFT Arch flags: -march=native
+  -- Downloading CPM.cmake to /tmp/pip-install-q68v2as8/jax-finufft_98518daeaa7f4d8eb8c21c9690538c2e/build/cp310-cp310-linux_x86_64/cmake/CPM_0.40.5.cmake
+  -- CPM: Adding package xtl@0.7.7 (0.7.7)
+  -- xtl v0.7.7
+  -- CPM: Adding package xsimd@13.2.0 (13.2.0)
+  -- xsimd v13.2.0
+  -- CPM: Adding package findfftw@ (master)
+  -- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+  -- Found FFTW: /data/projects/id01ml/Virtual_envs/fftw-prefix/include (found version "3.3.10")
+  -- Found OpenMP_C: -fopenmp (found version "4.5")
+  -- Found OpenMP_CXX: -fopenmp (found version "4.5")
+  -- Found OpenMP: TRUE (found version "4.5") found components: C CXX
+  -- Performing Test FINUFFT_HAS_NO_DEPRECATED_DECLARATIONS
+  -- Performing Test FINUFFT_HAS_NO_DEPRECATED_DECLARATIONS - Success
+  -- Found CUDAToolkit: /cvmfs/hpc.esrf.fr/software/packages/ubuntu24.04/x86_64/cuda/12.9.1/include (found version "12.9.86")
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+  -- Found Threads: TRUE
+  -- FINUFFT configuration summary:
+  --   CMAKE_BUILD_TYPE: Release
+  --   FINUFFT_USE_CPU: ON
+  --   FINUFFT_USE_CUDA: ON
+  --   FINUFFT_USE_OPENMP: ON
+  --   FINUFFT_STATIC_LINKING: ON
+  --   FINUFFT_POSITION_INDEPENDENT_CODE: ON
+  --   FINUFFT_ENABLE_INSTALL: ON
+  --   FINUFFT_BUILD_EXAMPLES: OFF
+  --   FINUFFT_BUILD_TESTS: OFF
+  --   FINUFFT_BUILD_FORTRAN: OFF
+  --   FINUFFT_BUILD_MATLAB: OFF
+  --   FINUFFT_BUILD_PYTHON: OFF
+  --   FINUFFT_ENABLE_SANITIZERS: OFF
+  --   FINUFFT_FFTW_SUFFIX: DEFAULT
+  --   FINUFFT_FFTW_LIBRARIES: FFTW::Float;FFTW::Double;FFTW::FloatOpenMP;FFTW::DoubleOpenMP
+  --   FINUFFT_ARCH_FLAGS: -march=native
+  --   FINUFFT_USE_DUCC0: OFF
+  --   CMAKE_CUDA_ARCHITECTURES: 86
+  -- Found Python: /data/projects/id01ml/Virtual_envs/jax-pynx-env/bin/python (found suitable version "3.10.19", minimum required is "3.8") found components: Interpreter Development.Module
+  -- Performing Test NB_HAS_MTLS_GNU2
+  -- Performing Test NB_HAS_MTLS_GNU2 - Success
+  -- Configuring done (16.4s)
+  -- Generating done (0.0s)
+  -- Build files have been written to: /tmp/pip-install-q68v2as8/jax-finufft_98518daeaa7f4d8eb8c21c9690538c2e/build/cp310-cp310-linux_x86_64
+  *** Building project with Ninja...
+  [1/42] Building CXX object CMakeFiles/jax_finufft_gpu.dir/lib/cufinufft_wrapper.cc.o
+  [2/42] Building CXX object CMakeFiles/jax_finufft_gpu.dir/lib/jax_finufft_gpu.cc.o
+  [3/42] Building CXX object vendor/finufft/CMakeFiles/finufft.dir/src/fft.cpp.o
+  [4/42] Building CXX object vendor/finufft/CMakeFiles/finufft.dir/src/c_interface.cpp.o
+  [5/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/trampoline.cpp.o
+  [6/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/implicit.cpp.o
+  [7/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_datetime.cpp.o
+  [8/42] Building CUDA object CMakeFiles/jax_finufft_gpu.dir/lib/kernels.cc.cu.o
+  [9/42] Building CXX object CMakeFiles/jax_finufft_cpu.dir/lib/jax_finufft_cpu.cc.o
+  [10/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_static_property.cpp.o
+  [11/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/error.cpp.o
+  [12/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/common.cpp.o
+  [13/42] Building CXX object vendor/finufft/CMakeFiles/finufft.dir/src/finufft_utils.cpp.o
+  [14/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_ndarray.cpp.o
+  [15/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_internals.cpp.o
+  [16/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/deconvolve_wrapper.cu.o
+  [17/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_enum.cpp.o
+  [18/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_func.cpp.o
+  [19/42] Building CXX object CMakeFiles/nanobind-static.dir/gpfs/easy/data/projects/id01ml/Virtual_envs/jax-pynx-env/lib/python3.10/site-packages/nanobind/src/nb_type.cpp.o
+  [20/42] Building CXX object vendor/finufft/CMakeFiles/finufft.dir/src/finufft_core.cpp.o
+  [21/42] Linking CXX static library libnanobind-static.a
+  [22/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/precision_independent.cu.o
+  [23/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/utils.cpp.o
+  [24/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/spreadinterp.cpp.o
+  [25/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/common.cu.o
+  [26/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/memtransfer_wrapper.cu.o
+  [27/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/1d/cufinufft1d.cu.o
+  [28/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/3d/cufinufft3d.cu.o
+  [29/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/2d/cufinufft2d.cu.o
+  [30/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/1d/interp1d_wrapper.cu.o
+  [31/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/1d/spread1d_wrapper.cu.o
+  [32/42] Building CXX object vendor/finufft/CMakeFiles/finufft.dir/src/spreadinterp.cpp.o
+  [33/42] Linking CXX static library vendor/finufft/libfinufft.a
+  [34/42] Linking CXX shared module jax_finufft_cpu.cpython-310-x86_64-linux-gnu.so
+  [35/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/2d/interp2d_wrapper.cu.o
+  [36/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/cufinufft.cu.o
+  [37/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/2d/spread2d_wrapper.cu.o
+  [38/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/3d/interp3d_wrapper.cu.o
+  [39/42] Building CUDA object vendor/finufft/src/cuda/CMakeFiles/cufinufft.dir/3d/spread3d_wrapper.cu.o
+  [40/42] Linking CUDA static library libcufinufft.a
+  [41/42] Linking CXX shared module CMakeFiles/jax_finufft_gpu.dir/cmake_device_link.o
+  [42/42] Linking CXX shared module jax_finufft_gpu.cpython-310-x86_64-linux-gnu.so
+  *** Installing project into wheel...
+  -- Install configuration: "Release"
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/lib/libfinufft.a
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/include/finufft.h
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/include/finufft_eitherprec.h
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/include/finufft_errors.h
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/include/finufft_opts.h
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/include/finufft_spread_opts.h
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/lib/libcufinufft.a
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/licenses/finufft/LICENSE
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/many1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/gurumany1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/guru1d1f.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simple1d1cf.c
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simulplans1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simple1d1c.c
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/spreadinterponly1d.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simple2d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/guru1d1c.c
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simple1d1f.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/threadsafe1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/guru2d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/simple1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/guru1d1.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/threadsafe2d2f.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/cuda
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/cuda/example2d3many.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/cuda/getting_started.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/cuda/example2d1many.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/share/finufft/examples/cuda/example2d2many.cpp
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/./jax_finufft_cpu.cpython-310-x86_64-linux-gnu.so
+  -- Set runtime path of "/tmp/tmp0bumif9a/wheel/platlib/jax_finufft/./jax_finufft_cpu.cpython-310-x86_64-linux-gnu.so" to ""
+  -- Installing: /tmp/tmp0bumif9a/wheel/platlib/jax_finufft/./jax_finufft_gpu.cpython-310-x86_64-linux-gnu.so
+  -- Set runtime path of "/tmp/tmp0bumif9a/wheel/platlib/jax_finufft/./jax_finufft_gpu.cpython-310-x86_64-linux-gnu.so" to ""
+  *** Making wheel...
+  *** Created jax_finufft-1.2.0-cp310-cp310-linux_x86_64.whl
+  Building wheel for jax-finufft (pyproject.toml): finished with status 'done'
+  Created wheel for jax-finufft: filename=jax_finufft-1.2.0-cp310-cp310-linux_x86_64.whl size=229810828 sha256=935228387d82159ae6c1cc8f7728ce13fdb49e43b5697b760d90be09b5c30452
+  Stored in directory: /home/esrf/matteo1996a/.cache/pip/wheels/fd/70/ec/4e3511018a74e6d1e22f20e528aa9eb0c757218f059ffdda28
+Successfully built jax-finufft
+Installing collected packages: jax-finufft
+Successfully installed jax-finufft-1.2.0

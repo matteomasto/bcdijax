@@ -28,6 +28,28 @@ def l1_intensity(I, data, mask=None):
     return jnp.sum(w * jnp.abs(I - data)) / jnp.sum(w * data)
 
 
+def prepare_data(data, mask=None):
+    """Sanitise measured intensities: returns (data, mask) with data >= 0 and finite, mask True = usable pixel.
+
+    NaN / inf pixels are dropped from the mask and zeroed (a NaN, even under a False mask, would poison the
+    gradient: 0 * NaN = NaN); negative values (background-subtracted or flat-field-corrected data) are clipped to 0.
+    """
+    d = jnp.asarray(data)
+    ok = jnp.isfinite(d)
+    mask = ok if mask is None else (jnp.asarray(mask).astype(bool) & ok)
+    d = jnp.where(mask, jnp.maximum(d, 0.0), 0.0)
+    return d, mask
+
+
+def metrics(I, data, mask=None):
+    """Masked fit quality: dict(l1=sum|I-d|/sum d, misfit=|sqrt I - sqrt d| / |sqrt d|)."""
+    data, mask = prepare_data(data, mask)
+    w = mask.astype(data.dtype)
+    a, b = jnp.sqrt(I) * w, jnp.sqrt(data) * w
+    return dict(l1=float(jnp.sum(w * jnp.abs(I - data)) / jnp.sum(w * data)),
+                misfit=float(jnp.linalg.norm(a - b) / jnp.linalg.norm(b)))
+
+
 LOSSES = {"poisson": poisson_nll, "amplitude": amplitude_l2, "l1": l1_intensity}
 
 

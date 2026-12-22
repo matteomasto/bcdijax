@@ -23,7 +23,8 @@ Conventions (the xrayutilities / cdiutils internal "XU" frame)
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import NamedTuple, Sequence
+from typing import NamedTuple
+from collections.abc import Sequence
 
 import jax
 import jax.numpy as jnp
@@ -75,7 +76,7 @@ class Diffractometer:
 
     @classmethod
     def from_cxi(cls, sample_circles, detector_circles, detector_axis0, detector_axis1,
-                 beam: str = "z+", name: str = "custom") -> "Diffractometer":
+                 beam: str = "z+", name: str = "custom") -> Diffractometer:
         """Build from cdiutils-style strings in the CXI convention."""
         return cls(
             tuple(map(_cxi_str_to_lab, sample_circles)),
@@ -93,7 +94,7 @@ class Diffractometer:
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Diffractometer":
+    def from_dict(cls, d: dict) -> Diffractometer:
         d = dict(d)
         d["sample_circles"] = tuple(d["sample_circles"])
         d["detector_circles"] = tuple(d["detector_circles"])
@@ -135,6 +136,20 @@ def make_params(cfg: Diffractometer, energy, distance, pwidth1, pwidth2, cch1, c
         detector_offsets=f(np.zeros(len(cfg.detector_circles))),
         q_ref=f(np.zeros(3) if q_ref is None else q_ref),
     )
+
+
+def det_tilt_from_xu(cfg: Diffractometer, detrot=0.0, tiltazimuth=0.0, tilt=0.0) -> np.ndarray:
+    """Rotation vector (rad) for ``make_params(det_tilt=...)`` from xrayutilities' / cdiutils' detector calibration angles.
+
+    ``detrot``, ``tiltazimuth``, ``tilt`` in degrees as in ``init_area``. detrot: rotation about the primary beam, applied after the
+    tilt; tilt: rotation by ``-tilt`` about the in-plane axis normal to the azimuth direction (azimuth from detector axis 0 towards
+    axis 1). Verified against xrayutilities to 1e-15 1/A (tests/test_p10.py).
+    """
+    from scipy.spatial.transform import Rotation as Rot
+    e1, e2, b = (np.asarray(direction_vector(x)) for x in (cfg.detector_axis0, cfg.detector_axis1, cfg.beam))
+    a = np.radians(tiltazimuth)
+    axis = -np.sin(a) * e1 + np.cos(a) * e2
+    return (Rot.from_rotvec(np.radians(detrot) * b) * Rot.from_rotvec(-np.radians(tilt) * axis)).as_rotvec()
 
 
 def make_scan(cfg: Diffractometer, sample: Sequence, detector: Sequence) -> ScanAngles:

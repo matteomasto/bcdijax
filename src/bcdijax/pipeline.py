@@ -19,7 +19,8 @@ from .frames import voxel_lengths
 from .handoff import max_voxel_for_nufft, orthonormal_grid, resample_array, resample_object
 from .model import BraggModel
 from .object import ObjectParams, init_object, inv_softplus
-from .optimize import fit_scale, fit_scale_loss, train
+from .loss import metrics, prepare_data
+from .optimize import fit_scale_loss, train
 from .relax import band_penalty, make_band
 from .support import convexad_planes_to_lab
 
@@ -43,14 +44,13 @@ def from_convexad(params, A, G, *, amp, qnorm=None, dtype=jnp.float64) -> Object
     return p._replace(u=-u * (gn if qnorm is None else qnorm) / gn)
 
 
-def misfit(model, params, data):
-    """Relative amplitude misfit |sqrt(I_model) - sqrt(data)| / |sqrt(data)|."""
-    a, b = jnp.sqrt(model.intensity(params)), jnp.sqrt(jnp.asarray(data))
-    return float(jnp.linalg.norm(a - b) / jnp.linalg.norm(b))
+def misfit(model, params, data, mask=None):
+    """Relative amplitude misfit |sqrt(I_model) - sqrt(data)| / |sqrt(data)| over the valid pixels."""
+    return metrics(model.intensity(params), data, mask)["misfit"]
 
 
 def refine(params1, data, *, G, A, shape, dq, voxel=None, soft1=None, schedule=(0.8, 0.5, 0.25),
-           steps=150, stages=("phase", "displacement"), lr=(0.03, 0.02), smooth=1e-2, eps=1e-6, occupancy=1, loss="amplitude", verbose=True):
+           steps=150, stages=("phase", "displacement"), lr=(0.03, 0.02), smooth=1e-2, eps=1e-6, occupancy=1, loss="amplitude", mask=None, verbose=True):
     """Refine a stage-1 solution with the exact measured q.
 
     params1:  ObjectParams on (A, shape), e.g. from ``from_convexad``.
@@ -68,6 +68,7 @@ def refine(params1, data, *, G, A, shape, dq, voxel=None, soft1=None, schedule=(
 
     Returns (ObjectParams on the orthonormal grid, dict(A=, shape=, voxel=, softness=, history=[(stage, edge, misfit)])).
     """
+    data, mask = prepare_data(data, mask)
     A = jnp.asarray(A)
     vs = float(jnp.mean(voxel_lengths(A)))
     soft1 = 0.6 * vs if soft1 is None else soft1
@@ -80,16 +81,16 @@ def refine(params1, data, *, G, A, shape, dq, voxel=None, soft1=None, schedule=(
     sc = {"planes": {"d": voxel}}                       # plane offsets (hundreds of A) move like u (a few A)
     p = resample_object(params1, G, A, shape, A2, N2, softness=soft1)
     hist = []
-    lrs = dict(zip(("phase", "displacement"), lr))
+    lrs = dict(zip(("phase", "displacement"), lr, strict=True))
     for mode in stages:
         for f in schedule:
             m = BraggModel(N2, A2, G, mode=mode, dq=dq, eps=eps, softness=f * voxel, occupancy=occupancy)
-            p = fit_scale_loss(m, p, data, loss)
-            p, _ = train(m, p, data, loss=loss, steps=steps, lr=lrs[mode], scales=sc, frozen=("amp", "log_scale"), smooth=smooth)
-            hist.append((mode, f, misfit(m, p, data)))
+            p = fit_scale_loss(m, p, data, loss, mask)
+            p, _ = train(m, p, data, mask=mask, loss=loss, steps=steps, lr=lrs[mode], scales=sc, frozen=("amp", "log_scale"), smooth=smooth)
+            q = metrics(m.intensity(p), data, mask)
+            hist.append((mode, f, q["misfit"]))
             if verbose:
-                l1 = float(jnp.abs(m.intensity(p) - data).sum() / jnp.sum(data))
-                print(f"  {mode:12s} edge {f:4.2f} voxel: misfit {hist[-1][2]:.4f}  L1 {l1:.4f}")
+                print(f"  {mode:12s} edge {f:4.2f} voxel: misfit {q['misfit']:.4f}  L1 {q['l1']:.4f}")
     return p, dict(A=A2, shape=N2, voxel=voxel, softness=schedule[-1] * voxel, history=hist)
 
 
@@ -100,9 +101,10 @@ def from_er(rho, G, A, *, S=None):
     near the surface become partial occupancy), u = -angle(rho) / |G| (still wrapped: the hand-off unwraps it on the new
     grid). Returns (params, S) with S the float occupancy on the FFT grid (log_scale = 0: the data scale is in a0).
     """
-    import numpy as np
     from scipy.ndimage import binary_erosion
     a = np.abs(np.asarray(rho))
+    if not np.isfinite(a).all() or a.max() == 0:
+        raise ValueError("the ER object is empty or contains NaN.")
     inside = a > 0.5 * np.percentile(a[a > 0], 90) if S is None else np.asarray(S) > 0.5
     core = binary_erosion(inside, iterations=2)
     a0 = float(np.median(a[core if core.any() else inside]))
@@ -122,6 +124,7 @@ def refine_free(params, S, data, *, G, A, shape, dq, voxel=None, r=1.0, stages=(
     surface is free (the bulk stays 1), as in ``relax_support``. Amplitude is a constant scalar. ``mask`` (True = valid
     pixel) removes gaps and hot pixels from the loss. on_stage(mode, params, model) is called after each stage. Returns (ObjectParams with .occ, BraggModel of the last stage, info).
     """
+    data, mask = prepare_data(data, mask)
     A = jnp.asarray(A)
     vs = float(jnp.mean(voxel_lengths(A)))
     if voxel is None:
@@ -134,7 +137,7 @@ def refine_free(params, S, data, *, G, A, shape, dq, voxel=None, r=1.0, stages=(
     band = make_band(S2, A2, r * vs / voxel)
     S2c = jnp.clip(S2, 1e-3, 1 - 1e-3)
     p = p._replace(occ=jnp.log(S2c / (1 - S2c)).astype(p.u.dtype))
-    lrs = dict(zip(("phase", "displacement"), lr))
+    lrs = dict(zip(("phase", "displacement"), lr, strict=True))
     hist = []
     m = None
     for mode in stages:
@@ -143,10 +146,10 @@ def refine_free(params, S, data, *, G, A, shape, dq, voxel=None, r=1.0, stages=(
             p = fit_scale_loss(m, p, data, loss, mask)
             p, _ = train(m, p, data, mask=mask, loss=loss, steps=steps, lr=lrs[mode], frozen=("amp", "log_scale", "planes"),
                          smooth=smooth, penalty=band_penalty(m, tv, w))
-            l1 = float(jnp.abs(m.intensity(p) - data).sum() / jnp.sum(data))
-            hist.append((mode, w, misfit(m, p, data), l1))
+            q = metrics(m.intensity(p), data, mask)
+            hist.append((mode, w, q["misfit"], q["l1"]))
             if verbose:
-                print(f"  {mode:12s} binarisation {w:g}: sqrtI misfit {hist[-1][2]:.4f}  L1 {l1:.4f}")
+                print(f"  {mode:12s} binarisation {w:g}: sqrtI misfit {q['misfit']:.4f}  L1 {q['l1']:.4f}")
         if on_stage is not None:
             on_stage(mode, p, m)
     return p, m, dict(A=A2, shape=N2, voxel=voxel, band=band, history=hist)
@@ -158,11 +161,11 @@ def run_stages(params1, data, *, G, A, dq, mask=None, er=None, nufft=None, verbo
     er / nufft: dicts of keyword arguments for ``er_shrinkwrap`` / ``refine_free``. Returns (params, model, info) with
     info["er"] = (rho, S) so the stage-2 result can be inspected.
     """
-    from .model import BraggModel as _M
     from .operators import FFTOperator
     from .shrinkwrap import er_shrinkwrap
+    data, mask = prepare_data(data, mask)
     A = jnp.asarray(A); shape = params1.u.shape; vs = float(jnp.mean(voxel_lengths(A)))
-    m1 = _M(shape, A, G, mode="fft", data_shape=data.shape, softness=0.6 * vs)
+    m1 = BraggModel(shape, A, G, mode="fft", data_shape=data.shape, softness=0.6 * vs)
     p1 = fit_scale_loss(m1, params1, data, "l1", mask)
     rho0 = jnp.exp(p1.log_scale) * m1.support(p1) * jax.nn.softplus(p1.amp) * jnp.exp(-1j * jnp.linalg.norm(G) * p1.u)
     op = FFTOperator(shape, data.shape)

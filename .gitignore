@@ -1,2 +1,18 @@
-notebooks/Pd_YSZ_00057_data_000001.h5
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/notebooks/Pd_YSZ_00057_data_000001.h5
 *.h5

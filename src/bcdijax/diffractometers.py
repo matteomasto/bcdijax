@@ -20,7 +20,12 @@ ID01 = Diffractometer(
     name="ID01",
 )
 
-PRESETS: dict[str, Diffractometer] = {"ID01": ID01}
+# P10 (PETRA III, EH1): om, phi / gam, del. From cdiutils Geometry.from_setup("p10") (CXI: sample ["x-","y-"], detector
+# ["y+","x-"], axes "y-","x-"); checked against xrayutilities in tests/test_p10.py. EH2 is the same geometry with the
+# phi and gam angles fixed at 0 (samth / e2_t02 play the roles of om / del).
+P10 = Diffractometer.from_cxi(["x-", "y-"], ["y+", "x-"], "y-", "x-", name="P10")
+
+PRESETS: dict[str, Diffractometer] = {"ID01": ID01, "P10": P10}
 
 
 def get(name: str) -> Diffractometer:

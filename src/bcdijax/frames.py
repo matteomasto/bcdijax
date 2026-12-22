@@ -6,7 +6,7 @@ grid: A = diag(voxel sizes). FFT-stage grid: ``direct_space_matrix(B, shape)``.
 """
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import jax.numpy as jnp
 

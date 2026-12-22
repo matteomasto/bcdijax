@@ -20,7 +20,7 @@ G.r_m term is a multiple of 2 pi and drops out; dq = q - G is what the operators
 """
 from __future__ import annotations
 
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 import jax
 import jax.numpy as jnp
@@ -39,8 +39,8 @@ class ObjectParams(NamedTuple):
     amp: jnp.ndarray
     u: jnp.ndarray
     log_scale: jnp.ndarray
-    planes: Optional[dict] = None
-    occ: Optional[jnp.ndarray] = None      # free-form occupancy logits (stage 2); used with BraggModel(band=...)
+    planes: dict | None = None
+    occ: jnp.ndarray | None = None      # free-form occupancy logits (stage 2); used with BraggModel(band=...)
 
 
 def box_planes(A, shape, frac=0.8):

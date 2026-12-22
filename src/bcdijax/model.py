@@ -7,6 +7,8 @@ modes
 """
 from __future__ import annotations
 
+import warnings
+
 import jax
 import jax.numpy as jnp
 
@@ -21,6 +23,10 @@ class BraggModel:
                  eps=1e-6, softness=None, check=True, occupancy=1, band=None):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
+        if not jax.config.jax_enable_x64:
+            warnings.warn("jax_enable_x64 is off: the object and NUFFTs run in float32, which limits the NUFFT accuracy "
+                          "(eps ~ 1e-6) and float64 inputs are silently truncated. Call bcdijax.enable_x64() (or "
+                          "jax.config.update('jax_enable_x64', True)) before building any array.", stacklevel=2)
         self.mode, self.occupancy, self.A = mode, int(occupancy), jnp.asarray(A)
         self.band = band            # {"base": 0/1 array, "free": bool array}: support = base + free * sigmoid(params.occ)
         self.G = jnp.asarray(G)
