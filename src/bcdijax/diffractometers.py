@@ -25,7 +25,11 @@ ID01 = Diffractometer(
 # phi and gam angles fixed at 0 (samth / e2_t02 play the roles of om / del).
 P10 = Diffractometer.from_cxi(["x-", "y-"], ["y+", "x-"], "y-", "x-", name="P10")
 
-PRESETS: dict[str, Diffractometer] = {"ID01": ID01, "P10": P10}
+# NanoMAX (MAX IV): gontheta, gonphi / gamma, delta. From cdiutils Geometry.from_setup("nanomax") (CXI: sample ["x-","y-"],
+# detector ["y-","x-"], axes "y-","x-"); compared with cdiutils in tests/test_beamline_loaders.py when cdiutils is installed.
+NANOMAX = Diffractometer.from_cxi(["x-", "y-"], ["y-", "x-"], "y-", "x-", name="NanoMAX")
+
+PRESETS: dict[str, Diffractometer] = {"ID01": ID01, "P10": P10, "NanoMAX": NANOMAX}
 
 
 def get(name: str) -> Diffractometer:

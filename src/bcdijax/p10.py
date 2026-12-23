@@ -18,6 +18,7 @@ import numpy as np
 from .diffractometers import P10
 from .frames import direct_space_matrix
 from .geometry import det_tilt_from_xu, linearize, make_params, make_scan, q_grid
+from .scans import ScanSource, find_peak_src, load_source
 
 ANGLES = {"EH1": dict(sample_outofplane_angle="om", sample_inplane_angle="phi", detector_outofplane_angle="del",
                       detector_inplane_angle="gam"),
@@ -56,53 +57,6 @@ def _paths(root, sample, scan, detector):
     return d / detector / f"{sample}_{scan:05d}_master.h5", d / f"{sample}_{scan:05d}.fio"
 
 
-def _open(path):
-    import h5py
-    try:                                   # registers the bitshuffle/lz4 filters Eiger files use (pip install hdf5plugin)
-        import hdf5plugin  # noqa: F401
-    except ImportError:
-        pass
-    return h5py.File(path, "r")
-
-
-def _flagged(raw):
-    """Eiger flags gap / saturated / bad pixels with the maximum integer value (or -1 for signed types)."""
-    return raw < 0 if raw.dtype.kind == "i" else raw >= np.iinfo(raw.dtype).max
-
-
-def _gap_mask(detector):
-    """2-D chip-gap mask (True = bad) from cdiutils when available, else None."""
-    try:
-        from cdiutils.io import Loader
-        return np.asarray(Loader.get_mask(detector_name=detector), bool)
-    except Exception:
-        return None
-
-
-def find_peak(root, sample, scan, *, detector="e4m", chunk_mb=256.0, smooth=2.0):
-    """Locate the Bragg peak by STREAMING through the frames in chunks (never more than ~``chunk_mb`` in memory).
-
-    Returns dict: row, col (full-detector pixels of the maximum of the summed, smoothed image), frame (maximum of the rocking
-    curve), n_frames, shape (ny, nx), image (summed detector image), profile (counts per frame).
-    """
-    from scipy.ndimage import gaussian_filter, median_filter
-    path, _ = _paths(root, sample, scan, detector)
-    gap = _gap_mask(detector)
-    with _open(path) as f:
-        ds = f[KEY]; n, ny, nx = ds.shape
-        per = max(1, int(chunk_mb * 1e6 // (ny * nx * 4)))
-        img = np.zeros((ny, nx)); prof = np.zeros(n)
-        for f0 in range(0, n, per):
-            raw = ds[f0:f0 + per]
-            ch = np.where(_flagged(raw), 0, raw).astype(np.float32)
-            if gap is not None and gap.shape == (ny, nx):
-                ch[:, gap] = 0
-            img += ch.sum(0); prof[f0:f0 + len(ch)] = ch.sum((1, 2))
-    sm = gaussian_filter(median_filter(img, 3), smooth)               # the median filter removes hot pixels
-    row, col = np.unravel_index(np.argmax(sm), sm.shape)
-    return dict(row=int(row), col=int(col), frame=int(np.argmax(prof)), n_frames=n, shape=(ny, nx), image=img, profile=prof)
-
-
 def _angles(root, sample, scan, detector, hutch, use_cdiutils):
     """Motor angles (cdiutils canonical names; scanned motor = 1-D array) and energy (eV or None)."""
     if use_cdiutils:
@@ -121,8 +75,17 @@ def _angles(root, sample, scan, detector, hutch, use_cdiutils):
     return angles, params.get("fmbenergy"), "builtin"
 
 
-def load_p10(root, sample, scan, *, detector="e4m", hutch="EH1", roi=None, roi_size=(128, 128), frames=None, max_frames=None,
-             flat_field=None, alien_mask=None, rocking_binning=None, use_cdiutils=True, max_gb=2.0, verbose=True):
+def p10_source(root, sample, scan, *, detector="e4m", hutch="EH1"):
+    hutch = hutch.upper(); path, _ = _paths(root, sample, scan, detector)
+    return ScanSource("P10", path, KEY, detector, lambda uc: _angles(root, sample, scan, detector, hutch, uc), cfg=P10)
+
+
+def find_peak(root, sample, scan, *, detector="e4m", chunk_mb=256.0, smooth=2.0):
+    """Peak of a P10 scan found by streaming (see ``scans.find_peak_src``)."""
+    return find_peak_src(p10_source(root, sample, scan, detector=detector), chunk_mb=chunk_mb, smooth=smooth)
+
+
+def load_p10(root, sample, scan, *, detector="e4m", hutch="EH1", **kw):
     """Frames, bad-pixel mask, motor angles and energy of a P10 scan, reading ONLY the region you ask for.
 
     The detector is never loaded whole. Where cdiutils' loader reads the entire dataset whenever ``rocking_angle_binning`` is set
@@ -138,55 +101,9 @@ def load_p10(root, sample, scan, *, detector="e4m", hutch="EH1", roi=None, roi_s
 
     Returns dict: data (frames, rows, cols), bad (True = invalid), angles (canonical names, degrees), energy (eV or None),
     roi (row0, row1, col0, col1), frames (f0, f1), origin (row0, col0), source ("cdiutils": angles/energy/gap mask from cdiutils;
-    "builtin": own .fio parser, no chip-gap mask).
+    "builtin": own .fio parser, no chip-gap mask), calib (None for P10: not stored), cfg.
     """
-    hutch = hutch.upper(); path, _ = _paths(root, sample, scan, detector)
-    peak = None
-    with _open(path) as f:
-        n, ny, nx = f[KEY].shape
-    if roi is None or (frames is None and max_frames and n > max_frames):
-        peak = find_peak(root, sample, scan, detector=detector)
-        if verbose:
-            print(f"  peak found at frame {peak['frame']}, row {peak['row']}, col {peak['col']} (dataset {n} x {ny} x {nx})")
-    if roi is None:
-        rs, cs = min(roi_size[0], ny), min(roi_size[1], nx)
-        r0 = int(np.clip(peak["row"] - rs // 2, 0, ny - rs)); c0 = int(np.clip(peak["col"] - cs // 2, 0, nx - cs))
-        roi = (r0, r0 + rs, c0, c0 + cs)
-    if frames is None:
-        if max_frames and n > max_frames:
-            a = int(np.clip(peak["frame"] - max_frames // 2, 0, n - max_frames)); frames = (a, a + max_frames)
-        else:
-            frames = (0, n)
-    f0, f1 = frames; r0, r1, c0, c1 = roi
-    gb = (f1 - f0) * (r1 - r0) * (c1 - c0) * 8 / 1e9
-    if gb > max_gb:
-        raise ValueError(f"Requested window {(f1 - f0, r1 - r0, c1 - c0)} would need {gb:.1f} GB (> max_gb={max_gb}). "
-                         "Reduce roi / frames / max_frames (or raise max_gb).")
-    with _open(path) as f:
-        raw = f[KEY][f0:f1, r0:r1, c0:c1]                      # a hyperslab read: only this window leaves the disk
-    bad = _flagged(raw)
-    data = np.where(bad, 0, raw).astype(np.float64)
-    gap = _gap_mask(detector) if use_cdiutils else None
-    if gap is not None and gap.shape == (ny, nx):
-        bad |= gap[r0:r1, c0:c1][None]
-    if alien_mask is not None:
-        am = np.load(alien_mask) if isinstance(alien_mask, (str, Path)) else np.asarray(alien_mask)
-        bad |= (am[r0:r1, c0:c1][None] if am.ndim == 2 else am).astype(bool)
-    angles, energy, source = _angles(root, sample, scan, detector, hutch, use_cdiutils)
-    angles = {k: (np.asarray(v)[f0:f1] if np.ndim(v) == 1 and len(v) == n else v) for k, v in angles.items()}
-    b = int(rocking_binning or 1)
-    if b > 1:
-        m = (data.shape[0] // b) * b
-        data = data[:m].reshape(-1, b, *data.shape[1:]).sum(1)
-        bad = bad[:m].reshape(-1, b, *bad.shape[1:]).any(1)
-        angles = {k: (v[:m].reshape(-1, b).mean(1) if np.ndim(v) == 1 else v) for k, v in angles.items()}
-    if flat_field is not None:
-        ff = np.load(flat_field) if isinstance(flat_field, (str, Path)) else np.asarray(flat_field)
-        data = data * ff[r0:r1, c0:c1][None]
-    if verbose:
-        print(f"  loaded window {data.shape} ({data.nbytes / 1e6:.0f} MB), frames {f0}:{f1}, roi {roi}, source={source}")
-    return dict(data=data, bad=bad, angles=angles, energy=energy, roi=roi, frames=(f0, f1), origin=(r0, c0), source=source,
-                hutch=hutch, peak=peak)
+    return load_source(p10_source(root, sample, scan, detector=detector, hutch=hutch), **kw)
 
 
 def crop_around_peak(scan, shape, *, method="max", smooth=1.0):
@@ -210,18 +127,23 @@ def crop_around_peak(scan, shape, *, method="max", smooth=1.0):
     return out
 
 
-def build_geometry(scan, det_calib, *, cfg=P10, energy=None, hkl=None):
-    """bcdijax geometry from a loaded (and cropped) P10 scan.
+def build_geometry(scan, det_calib=None, *, cfg=None, energy=None, hkl=None):
+    """bcdijax geometry from a loaded (and cropped) scan of any beamline (P10, ID01, NanoMAX, ...).
 
+    det_calib: None -> the calibration stored in the file (ID01: ``scan['calib']``); cfg: None -> the beamline's own (``scan['cfg']``).
     det_calib: dict with cch1, cch2 (direct beam, FULL-detector pixels), pwidth1, pwidth2 (m), distance (m); optional
     tiltazimuth, tilt, detrot (degrees, xrayutilities/cdiutils convention). Returns a dict with the intensity ``I`` (frames, rows,
     cols), ``mask`` (True = valid), ``G`` (q at the centre voxel, 1/A), ``dq`` (q - G at every voxel), ``A`` (voxel matrix, A),
     plus cfg, params, scan, B.
     """
+    det_calib = scan.get("calib") if det_calib is None else det_calib
+    if det_calib is None:
+        raise ValueError("This beamline stores no detector calibration: pass det_calib=dict(cch1, cch2, pwidth1, pwidth2, distance).")
+    cfg = cfg or scan.get("cfg") or P10
     dc = dict(det_calib); dc.pop("outerangle_offset", None)
     E = energy if energy is not None else scan["energy"]
     if E is None:
-        raise ValueError("No energy in the .fio file: pass energy=... (eV).")
+        raise ValueError("No energy found in the file: pass energy=... (eV).")
     shape = scan["data"].shape
     r0, c0 = scan["origin"]
     tilt = det_tilt_from_xu(cfg, dc.pop("detrot", 0.0), dc.pop("tiltazimuth", 0.0), dc.pop("tilt", 0.0))

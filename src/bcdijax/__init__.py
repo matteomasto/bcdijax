@@ -1,6 +1,6 @@
 """bcdijax: differentiable, beamline-agnostic BCDI geometry, operators and supports in JAX."""
 # ruff: noqa: F401, F822
-from .diffractometers import ID01, P10, PRESETS, from_cdiutils, get, load_json, save_json
+from .diffractometers import ID01, NANOMAX, P10, PRESETS, from_cdiutils, get, load_json, save_json
 from .frames import direct_space_matrix, fft_grid_positions, voxel_lengths
 from .geometry import (
     Diffractometer,
@@ -29,7 +29,7 @@ from .support import (
     lab_planes_to_convexad,
 )
 
-__version__ = "0.0.3"
+__version__ = "0.0.5"
 
 
 def enable_x64():
@@ -41,5 +41,8 @@ def enable_x64():
 from .relax import band_penalty, make_band, relax_support  # noqa: E402
 from .shrinkwrap import er_shrinkwrap, er_step  # noqa: E402
 from .p10 import build_geometry, crop_around_peak, find_peak, load_p10, parse_fio  # noqa: E402
+
+from .id01 import find_peak_id01, find_peak_nanomax, load_id01, load_nanomax  # noqa: E402
+from .scans import ScanSource, find_peak_src, load_source  # noqa: E402
 
 __all__ = sorted(n for n in dir() if not n.startswith("_") and n not in ("annotations",))
