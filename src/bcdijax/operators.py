@@ -26,6 +26,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+import jax
 import jax.numpy as jnp
 import numpy as np
 from jax import lax
@@ -123,7 +124,8 @@ class NUFFTOperator(Operator):
         dq = jnp.asarray(dq)
         self.data_shape = tuple(dq.shape[:-1])
         x, xmax = nufft_points(dq, A)
-        if check and float(xmax) > math.pi * (1 + 1e-9):
+        # under jax.grad / jit the q points are tracers and cannot be inspected
+        if check and not isinstance(xmax, jax.core.Tracer) and float(xmax) > math.pi * (1 + 1e-9):
             raise ValueError(
                 f"max|x| = {float(xmax):.3f} > pi: the object grid is too coarse for the measured "
                 "q extent. Use smaller voxels (A) or crop the q range.")

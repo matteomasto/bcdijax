@@ -34,7 +34,10 @@ class BraggModel:
         # support edge width (Angstrom). Default 0.25 voxel: a sigmoid of scale w has a 10-90% width of
         # 4.4 w, so one voxel smears the particle (measured amplitude misfit 29% vs 8% at 0.25 voxel);
         # much below 0.1 voxel the support has almost no gradient towards the planes.
-        self.softness = 0.25 * float(jnp.linalg.norm(jnp.asarray(A), axis=0).mean()) if softness is None else softness
+        # a model choice, not a physical parameter: no geometry gradient through it (and no float(): A may be traced)
+        if softness is None:
+            softness = 0.25 * jax.lax.stop_gradient(jnp.linalg.norm(self.A, axis=0).mean())
+        self.softness = softness
         if mode == "fft":
             if data_shape is None:
                 raise ValueError("mode 'fft' needs data_shape")
